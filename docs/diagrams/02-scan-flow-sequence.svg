@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 900" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="seq-arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#333"/>
+    </marker>
+    <marker id="seq-arrow-back" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
+      <polygon points="0 0, 10 3, 0 6" fill="#888"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="900" fill="#ffffff"/>
+
+  <text x="640" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Scan Request Lifecycle</text>
+  <text x="640" y="60" text-anchor="middle" font-size="12" fill="#888">From file upload to localStorage write — sequence flow</text>
+
+  <!-- Actor / lane headers -->
+  <g font-weight="700" font-size="13">
+    <rect x="60"   y="85" width="180" height="40" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="150"  y="110" text-anchor="middle" fill="#1e3a8a">User (Browser)</text>
+
+    <rect x="280"  y="85" width="180" height="40" rx="6" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+    <text x="370"  y="110" text-anchor="middle" fill="#1e3a8a">React App</text>
+
+    <rect x="500"  y="85" width="180" height="40" rx="6" fill="#d5e8d4" stroke="#82b366" stroke-width="1.5"/>
+    <text x="590"  y="110" text-anchor="middle" fill="#1e5128">FastAPI Router</text>
+
+    <rect x="720"  y="85" width="180" height="40" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+    <text x="810"  y="110" text-anchor="middle" fill="#7a5d00">JobRegistry + Worker</text>
+
+    <rect x="940"  y="85" width="180" height="40" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.5"/>
+    <text x="1030" y="110" text-anchor="middle" fill="#7a3e00">Scanners</text>
+
+    <rect x="1160" y="85" width="100" height="40" rx="6" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+    <text x="1210" y="110" text-anchor="middle" fill="#7a5d00">localStorage</text>
+  </g>
+
+  <!-- Lifelines -->
+  <g stroke="#aaa" stroke-dasharray="3 4" stroke-width="1">
+    <line x1="150"  y1="135" x2="150"  y2="860"/>
+    <line x1="370"  y1="135" x2="370"  y2="860"/>
+    <line x1="590"  y1="135" x2="590"  y2="860"/>
+    <line x1="810"  y1="135" x2="810"  y2="860"/>
+    <line x1="1030" y1="135" x2="1030" y2="860"/>
+    <line x1="1210" y1="135" x2="1210" y2="860"/>
+  </g>
+
+  <!-- Messages -->
+  <!-- 1. Drop file -->
+  <path d="M 150 165 L 370 165" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="260" y="159" text-anchor="middle" font-size="11" fill="#333">1. drop Dockerfile</text>
+
+  <!-- 2. POST /api/jobs -->
+  <path d="M 370 200 L 590 200" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="480" y="194" text-anchor="middle" font-size="11" fill="#333">2. POST /api/jobs (multipart)</text>
+
+  <!-- 3. validate + create -->
+  <path d="M 590 235 L 810 235" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="700" y="229" text-anchor="middle" font-size="11" fill="#333">3. registry.create(job) → enqueue</text>
+
+  <!-- 4. 200 OK with job_id -->
+  <path d="M 590 270 L 370 270" stroke="#888" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+  <text x="480" y="264" text-anchor="middle" font-size="11" fill="#555">4. 200 { job_id }</text>
+
+  <!-- 5. open SSE -->
+  <path d="M 370 305 L 590 305" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="480" y="299" text-anchor="middle" font-size="11" fill="#333">5. GET /api/jobs/{id}/stream (SSE)</text>
+
+  <!-- 6. init event back -->
+  <path d="M 590 340 L 370 340" stroke="#888" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+  <text x="480" y="334" text-anchor="middle" font-size="11" fill="#555">6. event: init "queued"</text>
+
+  <!-- Worker activation box -->
+  <rect x="800" y="370" width="20" height="380" fill="#fff2cc" stroke="#d6b656" stroke-width="1"/>
+
+  <!-- 7. worker dequeues -->
+  <path d="M 810 380 L 1030 380" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="920" y="374" text-anchor="middle" font-size="11" fill="#333">7. dispatch pipeline</text>
+
+  <!-- 8. scanner events -->
+  <g>
+    <path d="M 1030 415 L 810 415" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#seq-arrow)"/>
+    <text x="920" y="409" text-anchor="middle" font-size="11" fill="#444">8a. event(hadolint start)</text>
+    <path d="M 810 440 L 370 440" stroke="#888" stroke-width="1.2" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+    <text x="590" y="434" text-anchor="middle" font-size="11" fill="#555">8b. SSE: events_q.put → flush</text>
+  </g>
+
+  <g>
+    <path d="M 1030 480 L 810 480" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#seq-arrow)"/>
+    <text x="920" y="474" text-anchor="middle" font-size="11" fill="#444">9a. event(issue × N)</text>
+    <path d="M 810 505 L 370 505" stroke="#888" stroke-width="1.2" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+    <text x="590" y="499" text-anchor="middle" font-size="11" fill="#555">9b. SSE stream → setLogs([...])</text>
+  </g>
+
+  <!-- Loop note -->
+  <rect x="660" y="525" width="320" height="40" rx="6" fill="#fffbe6" stroke="#d6b656" stroke-width="1" stroke-dasharray="3 2"/>
+  <text x="820" y="548" text-anchor="middle" font-size="11" fill="#7a5d00" font-style="italic">repeats for trivy, package(OSV/NVD), cis…</text>
+
+  <!-- summary event -->
+  <path d="M 810 590 L 370 590" stroke="#888" stroke-width="1.3" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+  <text x="590" y="584" text-anchor="middle" font-size="11" fill="#555">10. SSE event(summary) — per-tool counts</text>
+
+  <!-- compute scoring -->
+  <path d="M 810 625 L 1030 625" stroke="#444" stroke-width="1.3" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="920" y="619" text-anchor="middle" font-size="11" fill="#444">11. compute_score(events)</text>
+
+  <!-- finish event -->
+  <path d="M 810 660 L 370 660" stroke="#0a7a3a" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+  <text x="590" y="654" text-anchor="middle" font-size="11" font-weight="700" fill="#0a7a3a">12. SSE event(finish) — embeds full scan record</text>
+
+  <!-- frontend persists to localStorage -->
+  <path d="M 370 695 L 1210 695" stroke="#0a7a3a" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="790" y="689" text-anchor="middle" font-size="11" font-weight="700" fill="#0a7a3a">13. appendScan(event.scan) — write to localStorage</text>
+
+  <!-- worker evicts -->
+  <path d="M 810 730 L 810 750" stroke="#333" stroke-width="1.5" fill="none"/>
+  <text x="935" y="745" text-anchor="middle" font-size="11" fill="#333">14. worker: events_q.put(None); registry.remove(id)</text>
+
+  <!-- SSE close -->
+  <path d="M 810 778 L 370 778" stroke="#888" stroke-width="1.2" stroke-dasharray="3 3" fill="none"/>
+  <text x="590" y="772" text-anchor="middle" font-size="11" fill="#888">15. SSE: sentinel received → close stream</text>
+
+  <!-- setHistory triggers ScanHistory re-render -->
+  <path d="M 1210 810 L 370 810" stroke="#888" stroke-width="1.2" stroke-dasharray="3 3" fill="none" marker-end="url(#seq-arrow-back)"/>
+  <text x="790" y="804" text-anchor="middle" font-size="11" fill="#555">16. loadHistory() → setHistory(...) → ScanHistory re-renders</text>
+
+  <!-- Render -->
+  <path d="M 370 840 L 150 840" stroke="#333" stroke-width="1.5" fill="none" marker-end="url(#seq-arrow)"/>
+  <text x="260" y="834" text-anchor="middle" font-size="11" fill="#333">17. user sees results + history row</text>
+
+  <!-- Note bubble: refresh -->
+  <g transform="translate(60, 745)">
+    <rect width="240" height="100" rx="8" fill="#fff5f5" stroke="#b85450" stroke-width="1.2"/>
+    <text x="120" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="#7d2424">If user refreshes mid-scan</text>
+    <line x1="20" y1="32" x2="220" y2="32" stroke="#b85450" stroke-width="0.8"/>
+    <text x="120" y="51" text-anchor="middle" font-size="10" fill="#555">SSE connection drops</text>
+    <text x="120" y="68" text-anchor="middle" font-size="10" fill="#555">worker keeps running, finishes</text>
+    <text x="120" y="85" text-anchor="middle" font-size="10" fill="#555">but no one writes localStorage</text>
+    <text x="120" y="100" text-anchor="middle" font-size="10" fill="#888" font-style="italic">→ scan is lost (by design)</text>
+  </g>
+</svg>

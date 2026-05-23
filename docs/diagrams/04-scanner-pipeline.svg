@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 880" font-family="Helvetica, Arial, sans-serif" font-size="12">
+  <defs>
+    <marker id="sp-arrow" markerWidth="11" markerHeight="11" refX="10" refY="3.5" orient="auto">
+      <polygon points="0 0, 10 3.5, 0 7" fill="#444"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="880" fill="#ffffff"/>
+
+  <text x="640" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#222">Dockerfile / Compose Scanner Pipeline</text>
+  <text x="640" y="60" text-anchor="middle" font-size="12" fill="#888">run_all_scanners_multi → scan_one_file → 6 scanners per file → aggregated summary</text>
+
+  <!-- Input -->
+  <rect x="40" y="100" width="180" height="80" rx="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.5"/>
+  <text x="130" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#1e3a8a">Input</text>
+  <line x1="60" y1="135" x2="200" y2="135" stroke="#6c8ebf" stroke-width="0.8"/>
+  <text x="130" y="153" text-anchor="middle" font-size="10" fill="#555">file: Dockerfile</text>
+  <text x="130" y="168" text-anchor="middle" font-size="10" fill="#555">or docker-compose.yml</text>
+
+  <!-- classify_file -->
+  <rect x="270" y="100" width="180" height="80" rx="8" fill="#fff2cc" stroke="#d6b656" stroke-width="1.5"/>
+  <text x="360" y="125" text-anchor="middle" font-size="13" font-weight="700" fill="#7a5d00">classify_file()</text>
+  <line x1="290" y1="135" x2="430" y2="135" stroke="#d6b656" stroke-width="0.8"/>
+  <text x="360" y="153" text-anchor="middle" font-size="10" fill="#555">filename-based</text>
+  <text x="360" y="168" text-anchor="middle" font-size="10" fill="#555">→ 'dockerfile' | 'compose'</text>
+
+  <path d="M 220 140 L 270 140" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)"/>
+
+  <!-- Branch -->
+  <path d="M 450 140 L 510 140 L 510 240" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M 510 140 L 510 480" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)"/>
+  <text x="540" y="220" font-size="10" fill="#444" font-style="italic">dockerfile</text>
+  <text x="540" y="470" font-size="10" fill="#444" font-style="italic">compose</text>
+
+  <!-- ===== Dockerfile pipeline ===== -->
+  <rect x="540" y="200" width="700" height="240" rx="10" fill="#fafafa" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="560" y="225" font-size="11" font-weight="700" fill="#666" letter-spacing="1">DOCKERFILE PIPELINE — 6 scanners</text>
+
+  <g font-size="11">
+    <!-- 1. hadolint -->
+    <rect x="560" y="240" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="660" y="260" text-anchor="middle" font-weight="700" fill="#7a3e00">1. hadolint</text>
+    <text x="660" y="278" text-anchor="middle" font-size="10" fill="#555">subprocess + JSON parse</text>
+    <text x="660" y="292" text-anchor="middle" font-size="10" fill="#555">→ DLxxxx issues</text>
+
+    <!-- 2. trivy config -->
+    <rect x="780" y="240" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="880" y="260" text-anchor="middle" font-weight="700" fill="#7a3e00">2. trivy config</text>
+    <text x="880" y="278" text-anchor="middle" font-size="10" fill="#555">misconfig scan</text>
+    <text x="880" y="292" text-anchor="middle" font-size="10" fill="#555">→ DS/CKV/AVD findings</text>
+
+    <!-- 3. trivy secret -->
+    <rect x="1000" y="240" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="1100" y="260" text-anchor="middle" font-weight="700" fill="#7a3e00">3. trivy secret + regex</text>
+    <text x="1100" y="278" text-anchor="middle" font-size="10" fill="#555">15 patterns + Shannon entropy</text>
+    <text x="1100" y="292" text-anchor="middle" font-size="10" fill="#555">two-pass dedup</text>
+
+    <!-- 4. trivy image (FROM) -->
+    <rect x="560" y="320" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="660" y="340" text-anchor="middle" font-weight="700" fill="#7a3e00">4. trivy image</text>
+    <text x="660" y="358" text-anchor="middle" font-size="10" fill="#555">scans FROM image</text>
+    <text x="660" y="372" text-anchor="middle" font-size="10" fill="#555">CRITICAL/HIGH CVEs</text>
+
+    <!-- 5. package -->
+    <rect x="780" y="320" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="880" y="340" text-anchor="middle" font-weight="700" fill="#7a3e00">5. package CVEs</text>
+    <text x="880" y="358" text-anchor="middle" font-size="10" fill="#555">parse RUN → bashlex AST</text>
+    <text x="880" y="372" text-anchor="middle" font-size="10" fill="#555">OSV.dev → fallback NVD</text>
+
+    <!-- 6. cis advisor -->
+    <rect x="1000" y="320" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="1100" y="340" text-anchor="middle" font-weight="700" fill="#7a3e00">6. cis_advisor</text>
+    <text x="1100" y="358" text-anchor="middle" font-size="10" fill="#555">CIS Ch.4 — 4.2/4.3/4.4/4.5</text>
+    <text x="1100" y="372" text-anchor="middle" font-size="10" fill="#555">4.8/4.11/4.12</text>
+  </g>
+
+  <!-- Note about toggle + sequence -->
+  <text x="890" y="410" text-anchor="middle" font-size="11" font-style="italic" fill="#666">each scanner gated by user toggle; runs in order, yields events as it goes</text>
+
+  <!-- ===== Compose pipeline ===== -->
+  <rect x="540" y="480" width="700" height="180" rx="10" fill="#fafafa" stroke="#aaa" stroke-width="1.5" stroke-dasharray="4 3"/>
+  <text x="560" y="505" font-size="11" font-weight="700" fill="#666" letter-spacing="1">COMPOSE PIPELINE — 4 scanners</text>
+
+  <g font-size="11">
+    <rect x="560" y="520" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="660" y="540" text-anchor="middle" font-weight="700" fill="#7a3e00">trivy config</text>
+    <text x="660" y="558" text-anchor="middle" font-size="10" fill="#555">YAML misconfig</text>
+
+    <rect x="780" y="520" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="880" y="540" text-anchor="middle" font-weight="700" fill="#7a3e00">trivy secret + regex</text>
+    <text x="880" y="558" text-anchor="middle" font-size="10" fill="#555">same backstop as Dockerfile</text>
+
+    <rect x="1000" y="520" width="200" height="60" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="1100" y="540" text-anchor="middle" font-weight="700" fill="#7a3e00">trivy image (per service)</text>
+    <text x="1100" y="558" text-anchor="middle" font-size="10" fill="#555">walks every image: field</text>
+
+    <rect x="660" y="595" width="500" height="50" rx="6" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.3"/>
+    <text x="910" y="613" text-anchor="middle" font-weight="700" fill="#7a3e00">compose_advisor (CIS Chapter 5)</text>
+    <text x="910" y="630" text-anchor="middle" font-size="10" fill="#555">5.4/5.5/5.6/5.7/5.8/5.10–17/5.22/5.25/5.31/5.32 (16 rules)</text>
+  </g>
+
+  <!-- Aggregation -->
+  <path d="M 890 660 L 890 700" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)"/>
+  <path d="M 890 440 L 890 700" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)" opacity="0.4"/>
+
+  <!-- Final aggregation -->
+  <rect x="350" y="700" width="580" height="110" rx="10" fill="#d5e8d4" stroke="#82b366" stroke-width="2"/>
+  <text x="640" y="725" text-anchor="middle" font-size="14" font-weight="700" fill="#1e5128">run_all_scanners_multi — aggregation</text>
+  <line x1="370" y1="735" x2="910" y2="735" stroke="#82b366" stroke-width="0.8"/>
+  <text x="640" y="757" text-anchor="middle" font-size="11" fill="#333">collect file_summary events → bucket counts by tool family</text>
+  <text x="640" y="775" text-anchor="middle" font-size="11" fill="#333">trivy/trivy-secret/trivy-image → "trivy"   ·   compose-advisor → "cis"</text>
+  <text x="640" y="793" text-anchor="middle" font-size="11" fill="#555">emit final summary event + pretty console banner</text>
+
+  <path d="M 640 810 L 640 830" stroke="#444" stroke-width="1.5" fill="none"/>
+  <path d="M 640 830 L 1020 830" stroke="#444" stroke-width="1.5" fill="none" marker-end="url(#sp-arrow)"/>
+  <text x="830" y="822" text-anchor="middle" font-size="10" fill="#444">handed to compute_score (scoring.py)</text>
+
+  <!-- compute_score box -->
+  <rect x="1020" y="800" width="220" height="60" rx="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.5"/>
+  <text x="1130" y="822" text-anchor="middle" font-size="13" font-weight="700" fill="#4d2a76">compute_score()</text>
+  <text x="1130" y="840" text-anchor="middle" font-size="10" fill="#555">6 categories → max-severity rollup</text>
+  <text x="1130" y="855" text-anchor="middle" font-size="10" fill="#555">APPROVED | WARNING | POLICY_REJECTED</text>
+</svg>
